@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "6-human-needs",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "C:\\tmp\\startdev.bat"],
+      "port": 3000
+    }
+  ]
+}
