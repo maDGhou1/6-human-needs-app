@@ -66,8 +66,7 @@ export default function FormClient({ formId, respondentName, questions }: Props)
    */
   const playLockSound = () => {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext; // eslint-disable-line
       if (!AudioCtx) return;
       const ctx = new AudioCtx() as AudioContext;
 
