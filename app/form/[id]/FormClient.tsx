@@ -48,7 +48,7 @@ export default function FormClient({ formId, respondentName, questions }: Props)
   };
 
   const lockQuestion = (id: number) => {
-    setLockedIds((prev) => new Set([...prev, id]));
+    setLockedIds((prev) => { const next = new Set(prev); next.add(id); return next; });
     setTab('active');
   };
 
