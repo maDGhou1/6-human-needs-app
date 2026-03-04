@@ -6,6 +6,8 @@ export type Category =
   | 'growth'
   | 'contribution';
 
+export type Lang = 'en' | 'bg';
+
 export interface Question {
   id: number;
   text: string;
@@ -20,11 +22,17 @@ export interface Submission {
   scores: Record<Category, number> | null;
   completed: boolean;
   shuffle_order: number[] | null;
+  lang: Lang | null;
 }
 
-export const TOTAL_QUESTIONS = 84;
 export const DEFAULT_SLIDER = 3;
-export const BUDGET = TOTAL_QUESTIONS * DEFAULT_SLIDER; // 252
+
+// Budget is always totalQuestions * DEFAULT_SLIDER
+export const BUDGET_EN = 84 * DEFAULT_SLIDER; // 252
+export const BUDGET_BG = 30 * DEFAULT_SLIDER; // 90
+
+/** @deprecated Use questions.length * DEFAULT_SLIDER instead */
+export const BUDGET = BUDGET_EN;
 
 export const CATEGORY_NAMES: Record<Category, string> = {
   certainty: 'Certainty',
@@ -33,6 +41,15 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   love: 'Love & Connection',
   growth: 'Growth',
   contribution: 'Contribution',
+};
+
+export const CATEGORY_NAMES_BG: Record<Category, string> = {
+  certainty: 'Сигурност',
+  variety: 'Разнообразие',
+  significance: 'Значимост',
+  love: 'Обич и връзка',
+  growth: 'Развитие',
+  contribution: 'Принос',
 };
 
 // Hex values — used as inline styles to avoid Tailwind purge issues

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { questions } from '@/lib/questions';
+import { questionsBG } from '@/lib/questionsBG';
 import { demoStore } from '@/lib/demoStore';
-import { BUDGET } from '@/types';
+import { DEFAULT_SLIDER } from '@/types';
 import type { Category } from '@/types';
 
 const IS_DEMO = process.env.USE_DEMO_STORE === 'true';
@@ -24,19 +25,34 @@ export async function POST(request: Request) {
     }
   }
 
+  // Look up the submission to get the language
+  let lang: 'en' | 'bg' = 'en';
+  if (IS_DEMO) {
+    const record = demoStore.getById(id);
+    if (!record) return NextResponse.json({ error: 'Submission not found' }, { status: 404 });
+    lang = record.lang === 'bg' ? 'bg' : 'en';
+  } else {
+    const { supabase } = await import('@/lib/supabase');
+    const { data } = await supabase.from('submissions').select('lang').eq('id', id).single();
+    lang = data?.lang === 'bg' ? 'bg' : 'en';
+  }
+
+  const questionSet = lang === 'bg' ? questionsBG : questions;
+  const expectedBudget = questionSet.length * DEFAULT_SLIDER;
+
   // Validate budget is balanced
   const total = Object.values(answers).reduce((sum, v) => sum + v, 0);
-  if (total !== BUDGET) {
+  if (total !== expectedBudget) {
     return NextResponse.json(
-      { error: `Budget must equal ${BUDGET}, got ${total}` },
+      { error: `Budget must equal ${expectedBudget}, got ${total}` },
       { status: 400 }
     );
   }
 
   // Compute scores per category
   const scores: Partial<Record<Category, number>> = {};
-  for (const q of questions) {
-    const val = answers[String(q.id)] ?? 3;
+  for (const q of questionSet) {
+    const val = answers[String(q.id)] ?? DEFAULT_SLIDER;
     scores[q.category] = (scores[q.category] ?? 0) + val;
   }
 

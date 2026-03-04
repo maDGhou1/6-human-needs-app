@@ -1,8 +1,11 @@
 import { questions } from '@/lib/questions';
+import { questionsBG } from '@/lib/questionsBG';
 import { shuffleWithSeed, idToSeed } from '@/lib/shuffle';
 import { demoStore } from '@/lib/demoStore';
 import FormClient from './FormClient';
 import Link from 'next/link';
+import type { Lang } from '@/types';
+import { DEFAULT_SLIDER } from '@/types';
 
 const IS_DEMO = process.env.USE_DEMO_STORE === 'true';
 
@@ -11,7 +14,7 @@ interface Props {
 }
 
 export default async function FormPage({ params }: Props) {
-  let data: { id: string; name: string | null; completed: boolean; shuffle_order: number[] | null } | null = null;
+  let data: { id: string; name: string | null; completed: boolean; shuffle_order: number[] | null; lang?: Lang | null } | null = null;
 
   if (IS_DEMO) {
     data = demoStore.getById(params.id);
@@ -19,7 +22,7 @@ export default async function FormPage({ params }: Props) {
     const { supabase } = await import('@/lib/supabase');
     const result = await supabase
       .from('submissions')
-      .select('id, name, completed, shuffle_order')
+      .select('id, name, completed, shuffle_order, lang')
       .eq('id', params.id)
       .single();
     data = result.data;
@@ -54,19 +57,25 @@ export default async function FormPage({ params }: Props) {
     );
   }
 
+  const lang: Lang = data.lang === 'bg' ? 'bg' : 'en';
+  const questionSet = lang === 'bg' ? questionsBG : questions;
+  const budget = questionSet.length * DEFAULT_SLIDER;
+
   // Use stored shuffle order, or regenerate deterministically from the ID
   const shuffleOrder: number[] =
-    data.shuffle_order ?? shuffleWithSeed(questions.map((q) => q.id), idToSeed(params.id));
+    data.shuffle_order ?? shuffleWithSeed(questionSet.map((q) => q.id), idToSeed(params.id));
 
   const shuffledQuestions = shuffleOrder
-    .map((id: number) => questions.find((q) => q.id === id))
-    .filter(Boolean) as typeof questions;
+    .map((id: number) => questionSet.find((q) => q.id === id))
+    .filter(Boolean) as typeof questionSet;
 
   return (
     <FormClient
       formId={data.id}
       respondentName={data.name}
       questions={shuffledQuestions}
+      budget={budget}
+      lang={lang}
     />
   );
 }

@@ -11,6 +11,7 @@ export interface SubmissionRecord {
   scores: Record<string, number> | null;
   completed: boolean;
   shuffle_order: number[] | null;
+  lang: 'en' | 'bg' | null;
 }
 
 // Use globalThis so the Map survives across Next.js hot-module reloads and

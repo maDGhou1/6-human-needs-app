@@ -2,18 +2,20 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Question } from '@/types';
-import { BUDGET, DEFAULT_SLIDER } from '@/types';
+import type { Question, Lang } from '@/types';
+import { DEFAULT_SLIDER } from '@/types';
 
 interface Props {
   formId: string;
   respondentName: string | null;
   questions: Question[];
+  budget: number;
+  lang: Lang;
 }
 
 type Tab = 'active' | 'locked';
 
-export default function FormClient({ formId, respondentName, questions }: Props) {
+export default function FormClient({ formId, respondentName, questions, budget, lang }: Props) {
   const router = useRouter();
 
   const [answers, setAnswers] = useState<Record<number, number>>(() =>
@@ -30,7 +32,7 @@ export default function FormClient({ formId, respondentName, questions }: Props)
     [answers]
   );
 
-  const diff = total - BUDGET;
+  const diff = total - budget;
   const isBalanced = diff === 0;
 
   const activeQuestions = useMemo(
@@ -139,10 +141,10 @@ export default function FormClient({ formId, respondentName, questions }: Props)
     : 'bg-amber-50 border-amber-200 text-amber-800';
 
   const counterLabel = isBalanced
-    ? '✓ Balanced — ready to submit'
+    ? (lang === 'bg' ? '✓ Балансирано — готово за изпращане' : '✓ Balanced — ready to submit')
     : diff > 0
-    ? `Over by ${diff} — reduce some answers`
-    : `${Math.abs(diff)} points available — increase some answers`;
+    ? (lang === 'bg' ? `Над с ${diff} — намали някои отговори` : `Over by ${diff} — reduce some answers`)
+    : (lang === 'bg' ? `${Math.abs(diff)} точки — увеличи някои отговори` : `${Math.abs(diff)} points available — increase some answers`);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -155,7 +157,7 @@ export default function FormClient({ formId, respondentName, questions }: Props)
             {respondentName ? `${respondentName}'s Assessment` : '6 Human Needs Assessment'}
           </span>
           <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold shrink-0 ${counterClass}`}>
-            <span>{total} / {BUDGET}</span>
+            <span>{total} / {budget}</span>
             <span className="hidden sm:inline">· {counterLabel}</span>
           </div>
         </div>
@@ -173,7 +175,7 @@ export default function FormClient({ formId, respondentName, questions }: Props)
                 : 'border-transparent text-gray-400'
             }`}
           >
-            Questions&nbsp;
+            {lang === 'bg' ? 'Въпроси' : 'Questions'}&nbsp;
             <span className="text-xs font-normal opacity-70">({activeQuestions.length})</span>
           </button>
           <button
@@ -198,10 +200,12 @@ export default function FormClient({ formId, respondentName, questions }: Props)
           <>
             <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-center">
               <p className="text-sm font-semibold text-blue-800 leading-snug">
-                Rate each statement 1–5.
+                {lang === 'bg' ? 'Оцени всяко твърдение от 1 до 5.' : 'Rate each statement 1–5.'}
               </p>
               <p className="text-xs text-blue-600 mt-1 leading-snug">
-                Tap the 🔓 lock when you&apos;re happy with an answer — it moves to the <strong>Locked</strong> tab and disappears from here.
+                {lang === 'bg'
+                  ? 'Натисни 🔓, когато си доволен/на от отговора — той се премества в раздел Заключени.'
+                  : 'Tap the 🔓 lock when you\'re happy with an answer — it moves to the Locked tab and disappears from here.'}
               </p>
             </div>
 
@@ -301,8 +305,8 @@ export default function FormClient({ formId, respondentName, questions }: Props)
                           </div>
 
                           <div className="flex justify-between text-xs text-gray-500 px-6 mt-1">
-                            <span>Not like me</span>
-                            <span>Very much like me</span>
+                            <span>{lang === 'bg' ? 'Не ме описва' : 'Not like me'}</span>
+                            <span>{lang === 'bg' ? 'Много ме описва' : 'Very much like me'}</span>
                           </div>
                         </div>
                       </div>
@@ -319,10 +323,12 @@ export default function FormClient({ formId, respondentName, questions }: Props)
           <>
             <div className="mb-6 bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-center">
               <p className="text-sm font-semibold text-green-800 leading-snug">
-                🔒 These answers are locked in.
+                {lang === 'bg' ? '🔒 Тези отговори са заключени.' : '🔒 These answers are locked in.'}
               </p>
               <p className="text-xs text-green-700 mt-1 leading-snug">
-                Tap <strong>Unlock</strong> on any answer to move it back to the active list.
+                {lang === 'bg'
+                  ? 'Натисни Отключи на даден отговор, за да го върнеш в активния списък.'
+                  : 'Tap Unlock on any answer to move it back to the active list.'}
               </p>
             </div>
 
@@ -366,7 +372,7 @@ export default function FormClient({ formId, respondentName, questions }: Props)
                         onClick={() => unlockQuestion(q.id)}
                         className="shrink-0 text-xs text-gray-400 border border-gray-200 rounded-lg px-2 py-1 transition-colors"
                       >
-                        Unlock
+                        {lang === 'bg' ? 'Отключи' : 'Unlock'}
                       </button>
                     </div>
                   );
@@ -390,10 +396,12 @@ export default function FormClient({ formId, respondentName, questions }: Props)
               disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {submitting
-              ? 'Submitting…'
+              ? (lang === 'bg' ? 'Изпращане…' : 'Submitting…')
               : isBalanced
-              ? 'Submit Assessment →'
-              : `Balance your points first (${diff > 0 ? '-' : '+'}${Math.abs(diff)})`}
+              ? (lang === 'bg' ? 'Изпрати →' : 'Submit Assessment →')
+              : (lang === 'bg'
+                  ? `Балансирай точките (${diff > 0 ? '-' : '+'}${Math.abs(diff)})`
+                  : `Balance your points first (${diff > 0 ? '-' : '+'}${Math.abs(diff)})`)}
           </button>
         </div>
       </div>

@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { questions } from '@/lib/questions';
+import { questionsBG } from '@/lib/questionsBG';
 import { shuffleWithSeed, idToSeed } from '@/lib/shuffle';
 import { demoStore } from '@/lib/demoStore';
+import type { Lang } from '@/types';
 
 const IS_DEMO = process.env.USE_DEMO_STORE === 'true';
 
@@ -17,12 +19,15 @@ function generateId(length = 8): string {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim() : null;
+  const lang: Lang = body.lang === 'bg' ? 'bg' : 'en';
+
+  const questionSet = lang === 'bg' ? questionsBG : questions;
 
   const id = generateId(8);
   const seed = idToSeed(id);
-  const shuffleOrder = shuffleWithSeed(questions.map((q) => q.id), seed);
+  const shuffleOrder = shuffleWithSeed(questionSet.map((q) => q.id), seed);
 
-  const record = { id, name, shuffle_order: shuffleOrder, completed: false, answers: null, scores: null };
+  const record = { id, name, lang, shuffle_order: shuffleOrder, completed: false, answers: null, scores: null };
 
   if (IS_DEMO) {
     demoStore.insert(record);
